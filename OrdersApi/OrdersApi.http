@@ -9,3 +9,8 @@ GET {{OrdersApi_HostAddress}}/api/lifetime-demo
 Accept: application/json
 
 ###
+
+GET {{OrdersApi_HostAddress}}/api/demo/boom
+Accept: application/json
+
+###

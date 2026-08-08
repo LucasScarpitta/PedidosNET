@@ -1,3 +1,4 @@
+using OrdersApi.Middleware;
 using OrdersApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -19,6 +20,9 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+
+app.UseExceptionHandlingMiddleware();
+app.UseLoggingMiddleware();
 
 app.UseHttpsRedirection();
 
