@@ -11,7 +11,16 @@ builder.Services.AddSingleton<ISingletonDemo, LifetimeDemoService>();
 builder.Services.AddScoped<IScopedDemo, LifetimeDemoService>();
 builder.Services.AddTransient<ITransientDemo, LifetimeDemoService>();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi("v1", options =>
+{
+    options.AddDocumentTransformer((document, context, cancellationToken) =>
+    {
+        document.Info.Title = "Orders API";
+        document.Info.Version = "v1";
+        document.Info.Description = "API de pedidos y endpoints de demo";
+        return Task.CompletedTask;
+    });
+});
 
 var app = builder.Build();
 
@@ -19,6 +28,11 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/openapi/v1.json", "Orders API v1");
+    });
 }
 
 app.UseExceptionHandlingMiddleware();
