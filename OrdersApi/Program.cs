@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+using OrdersApi.Data;
 using OrdersApi.Middleware;
 using OrdersApi.Services;
 
@@ -5,6 +7,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
+builder.Services.AddDbContext<OrdersDbContext>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddControllers();
 builder.Services.AddSingleton<IOrderService, OrderService>();
 builder.Services.AddSingleton<ISingletonDemo, LifetimeDemoService>();
@@ -43,5 +47,12 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 
 app.MapControllers();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<OrdersDbContext>();
+    db.Database.Migrate();
+    DbSeeder.Seed(db);
+}
 
 app.Run();
